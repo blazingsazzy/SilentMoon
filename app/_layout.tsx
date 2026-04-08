@@ -1,24 +1,47 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { useEffect } from "react";
+import { Stack } from "expo-router";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AppProvider } from "@/context/AppContext";
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [fontsLoaded, fontError] = useFonts({
+    "HelveticaNeue-Black": require("../assets/fonts/HelveticaNeueBlack.otf"),
+    "HelveticaNeue-Bold": require("../assets/fonts/HelveticaNeueBold.otf"),
+    "HelveticaNeue-Light": require("../assets/fonts/HelveticaNeueLight.otf"),
+    "HelveticaNeue-Medium": require("../assets/fonts/HelveticaNeueMedium.otf"),
+    "HelveticaNeue-Thin": require("../assets/fonts/HelveticaNeueThin.otf"),
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <AppProvider>
+      <SafeAreaProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="sleep-welcome"
+            options={{
+              presentation: "fullScreenModal",
+              animation: "fade",
+            }}
+          />
+        </Stack>
+      </SafeAreaProvider>
+    </AppProvider>
   );
 }
